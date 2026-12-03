@@ -238,7 +238,7 @@ function renderPanel(participants, { status, assignments }) {
         el('p', {
           text:
             participants.length >= 3
-              ? `Hay ${participants.length} personas. Al abrir el sorteo se arma un solo círculo y ya no se podrán cambiar deseos ni participantes.`
+              ? `Hay ${participants.length} personas. Al abrir el sorteo se arma un solo círculo: ya no se podrán cambiar participantes y los deseos solo se podrán ampliar.`
               : `Se necesitan al menos 3 personas. Ahora hay ${participants.length}.`,
         }),
         el('button', {
@@ -249,7 +249,7 @@ function renderPanel(participants, { status, assignments }) {
           'on:click': async (event) => {
             const yes = await confirmDialog({
               title: '¿Abrir el sorteo?',
-              text: `Se sortearán las ${participants.length} personas. Después ya no se podrán cambiar deseos ni participantes.`,
+              text: `Se sortearán las ${participants.length} personas. Después ya no se podrán cambiar participantes; cada quien podrá seguir agregando deseos, pero no quitarlos.`,
               confirmLabel: 'Sí, abrir el sorteo',
             });
             if (!yes) return;
