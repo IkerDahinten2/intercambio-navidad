@@ -75,7 +75,7 @@ Si tu plan de Vercel ofrece IP fijas (Secure Compute), puedes autorizar solo esa
 
 1. Cuando todos hayan escrito sus deseos, entra al panel y pulsa **Abrir sorteo** (se necesitan al menos 3 personas). Confirma.
 2. Se arma un solo círculo: cada persona regala a una y recibe de otra, nadie se toca a sí misma y no hay parejas que se regalen mutuamente.
-3. Desde ese momento ya no se pueden cambiar deseos ni participantes. En el panel verás quién regala a quién y quién ya vio su resultado.
+3. Desde ese momento ya no se pueden cambiar participantes. Cada persona puede **seguir agregando deseos** (quien le regala los verá al revelar), pero no quitar los que ya tenía, porque alguien puede estar buscándolos. En el panel verás quién regala a quién y quién ya vio su resultado.
 4. Cada persona entra, pulsa **Sortear**, confirma que es ella y ve su resultado en la bola de cristal. Puede volver a verlo cuando quiera con **Ver quién me tocó**.
 
 ### 6. Reiniciar si hubo un error
@@ -88,7 +88,7 @@ Si te equivocaste (faltaba alguien, un nombre repetido…), en el panel pulsa **
 |---|---|---|
 | GET | `/api/participants` | Personas, fotos, deseos y estado. Nunca incluye asignaciones |
 | GET | `/api/me?participantId=…` | Si el sorteo está hecho y si la persona ya vio su resultado |
-| PUT | `/api/wishes` | `{ participantId, wishes }`. Solo con el sorteo abierto |
+| PUT | `/api/wishes` | `{ participantId, wishes }`. Abierto: agregar y quitar. Sorteado: solo agregar |
 | POST | `/api/reveal` | `{ participantId }`. Devuelve solo a quién le regala quien pregunta |
 | POST | `/api/admin/participants` | `{ name, photoBase64? }` |
 | PUT / DELETE | `/api/admin/participants/:id` | Editar o eliminar |

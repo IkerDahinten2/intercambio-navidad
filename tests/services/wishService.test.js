@@ -25,11 +25,43 @@ describe('wishService', () => {
     assert.deepEqual(updated.wishes, [DEFAULT_WISH]);
   });
 
-  it('editar deseos después de sortear falla', async () => {
+  it('después de sortear se pueden agregar deseos', async () => {
+    const s = setup();
+    const [id] = await seed(s, 3);
+    await s.wishes.updateWishes(id, ['Un libro']);
+    await s.draw.openDraw(ADMIN);
+    const updated = await s.wishes.updateWishes(id, ['Un libro', 'Una bufanda']);
+    assert.deepEqual(updated.wishes, ['Un libro', 'Una bufanda']);
+  });
+
+  it('después de sortear el deseo por defecto se puede reemplazar', async () => {
     const s = setup();
     const [id] = await seed(s, 3);
     await s.draw.openDraw(ADMIN);
-    await assert.rejects(s.wishes.updateWishes(id, ['Algo nuevo']), ConflictError);
+    const updated = await s.wishes.updateWishes(id, ['Algo nuevo']);
+    assert.deepEqual(updated.wishes, ['Algo nuevo']);
+  });
+
+  it('después de sortear no se pueden quitar ni cambiar deseos', async () => {
+    const s = setup();
+    const [id] = await seed(s, 3);
+    await s.wishes.updateWishes(id, ['Un libro', 'Una bufanda']);
+    await s.draw.openDraw(ADMIN);
+    await assert.rejects(s.wishes.updateWishes(id, ['Un libro']), ConflictError);
+    await assert.rejects(s.wishes.updateWishes(id, ['Un libro', 'Una gorra']), ConflictError);
+    await assert.rejects(s.wishes.updateWishes(id, []), ConflictError);
+    const saved = await s.repos.participants.findParticipantById(id);
+    assert.deepEqual(saved.wishes, ['Un libro', 'Una bufanda']);
+  });
+
+  it('quien revela ve los deseos agregados después del sorteo', async () => {
+    const s = setup();
+    const ids = await seed(s, 3);
+    await s.draw.openDraw(ADMIN);
+    const { receiverId } = await s.repos.assignments.findAssignmentByGiver(ids[0]);
+    await s.wishes.updateWishes(receiverId, ['Chocolates']);
+    const { receiver } = await s.reveal.reveal(ids[0]);
+    assert.deepEqual(receiver.wishes, ['Chocolates']);
   });
 
   it('rechaza personas que no existen y datos inválidos', async () => {

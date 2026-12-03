@@ -75,16 +75,21 @@ describe('API pública', () => {
     assert.equal(r.status, 400);
   });
 
-  it('PUT /api/wishes guarda y después del sorteo responde 409 en español', async () => {
+  it('PUT /api/wishes: tras el sorteo agrega (200) pero no quita (409 en español)', async () => {
     const [id] = await addPeople(3);
     let r = await call(wishesHandler, { method: 'PUT', body: { participantId: id, wishes: ['Un libro'] } });
     assert.equal(r.status, 200);
     assert.deepEqual(r.body.participant.wishes, ['Un libro']);
 
     await call(openHandler, { method: 'POST', admin: true });
+    r = await call(wishesHandler, { method: 'PUT', body: { participantId: id, wishes: ['Un libro', 'Otra'] } });
+    assert.equal(r.status, 200);
+    assert.deepEqual(r.body.participant.wishes, ['Un libro', 'Otra']);
+
     r = await call(wishesHandler, { method: 'PUT', body: { participantId: id, wishes: ['Otra'] } });
     assert.equal(r.status, 409);
-    assert.match(r.body.error.message, /ya se hizo/);
+    assert.match(r.body.error.message, /solo puedes agregar|puedes agregar deseos/);
+    assert.equal(r.body.error.field, 'wishes');
   });
 
   it('POST /api/reveal antes del sorteo responde 409 con mensaje claro', async () => {

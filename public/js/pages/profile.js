@@ -64,6 +64,7 @@ export function renderProfile(container, props) {
   }
 
   function drawWishes() {
+    // Después del sorteo solo se agrega: no se muestra «Quitar».
     const editable = !drawn;
     wishList.replaceChildren(
       ...wishes.map((wish, index) =>
@@ -140,16 +141,14 @@ export function renderProfile(container, props) {
         el('h2', { id: 'my-wishes-title', class: 'person-card__name', text: 'Mi lista de deseos' }),
       ]),
       wishList,
-      drawn
-        ? el('p', { class: 'hint', text: 'El sorteo ya se hizo, así que tu lista quedó guardada tal como está.' })
-        : addForm,
-      drawn ? null : saveStatus,
-      drawn
-        ? null
-        : el('p', {
-            class: 'hint',
-            text: 'Si no escribes nada, guardaremos: «Te agradeceré lo que sea que salga de tu corazón».',
-          }),
+      addForm,
+      saveStatus,
+      el('p', {
+        class: 'hint',
+        text: drawn
+          ? 'El sorteo ya se hizo: puedes agregar más deseos, pero los que ya tenías se quedan, porque alguien puede estar buscándolos.'
+          : 'Si no escribes nada, guardaremos: «Te agradeceré lo que sea que salga de tu corazón».',
+      }),
     ]),
 
     el('div', { class: 'primary-action' }, [

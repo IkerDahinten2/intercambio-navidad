@@ -99,6 +99,7 @@ docs/
 
 - **Sorteo en un solo círculo.** Fisher-Yates con `crypto.randomInt` y `order[i] → order[(i + 1) % n]`. Con n ≥ 3 nadie se asigna a sí mismo y no hay parejas A↔B.
 - **Apertura atómica.** `findOneAndUpdate({ _id: "main", status: "abierto" }, { $set: { status: "sorteado" } })`. Si no hay documento que coincida, otro clic ya abrió el sorteo y se responde 409. Después se insertan las asignaciones; si la inserción falla, se borran las parciales y el estado vuelve a `abierto`, para no dejar un sorteo a medias.
+- **Deseos ampliables tras el sorteo.** Por decisión del proyecto (cambio respecto al documento original), con el estado `sorteado` cada persona puede seguir **agregando** deseos, pero no quitar ni cambiar los que ya tenía (el deseo por defecto sí se reemplaza). `wishService` lo comprueba comparando la lista nueva con la guardada. Quien revela ve siempre la lista actual.
 - **Participantes fijos tras el sorteo.** Agregar, editar o eliminar participantes solo se permite con el estado `abierto`; cambiarlos después rompería el círculo.
 - **Índices únicos**: `participants.name` y `assignments.giverId`. Los crea el repositorio la primera vez que se conecta.
 - **Privacidad de resultados.** Ningún endpoint público devuelve las asignaciones. `POST /api/reveal` responde solo con el receptor de quien lo pide.
