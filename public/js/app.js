@@ -1,10 +1,11 @@
 // Punto de entrada de index.html: decide qué pantalla mostrar y conecta las páginas con el cliente de la API.
 
 import * as api from './api/client.js';
-import { showScreen, toast } from './lib/dom.js';
+import { prefersReducedMotion, showScreen, toast } from './lib/dom.js';
 import { renderHome } from './pages/home.js';
 import { renderProfile } from './pages/profile.js';
 import { askIdentity, renderResult } from './pages/reveal.js';
+import { playBolaCristal } from './components/bola-cristal.js';
 
 const SESSION_KEY = 'intercambio.participantId';
 const WAITING_REFRESH_MS = 30000;
@@ -125,7 +126,12 @@ async function revealFlow(person) {
   stopWaiting();
   showLoading('Buscando tu resultado…');
   try {
-    const { receiver } = await api.reveal(person.id);
+    const { receiver, firstTime } = await api.reveal(person.id);
+    // Con movimiento reducido se muestra el resultado directo, sin animación.
+    if (!prefersReducedMotion()) {
+      showScreen('reveal');
+      await playBolaCristal(containers.reveal, { receiver, firstTime });
+    }
     renderResult(containers.reveal, {
       receiver,
       onBack: async () => {
