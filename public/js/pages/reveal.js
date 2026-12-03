@@ -1,0 +1,57 @@
+import { el, setChildren } from '../lib/dom.js';
+import { tarjetaParticipante } from '../components/tarjeta-participante.js';
+
+/**
+ * Pregunta «¿Eres tú, [nombre]?» cada vez, antes de mostrar el resultado.
+ * @param {string} name
+ * @returns {Promise<boolean>}
+ */
+export function askIdentity(name) {
+  const dialog = document.getElementById('confirm-dialog');
+  dialog.querySelector('[data-name]').textContent = name;
+  dialog.querySelectorAll('[data-name-again]').forEach((node) => {
+    node.textContent = name;
+  });
+
+  return new Promise((resolve) => {
+    const yes = dialog.querySelector('[data-answer="yes"]');
+    const no = dialog.querySelector('[data-answer="no"]');
+
+    function finish(answer) {
+      yes.removeEventListener('click', onYes);
+      no.removeEventListener('click', onNo);
+      dialog.removeEventListener('cancel', onCancel);
+      dialog.close();
+      resolve(answer);
+    }
+    const onYes = () => finish(true);
+    const onNo = () => finish(false);
+    const onCancel = (event) => {
+      event.preventDefault();
+      finish(false);
+    };
+
+    yes.addEventListener('click', onYes);
+    no.addEventListener('click', onNo);
+    dialog.addEventListener('cancel', onCancel);
+    dialog.showModal();
+    // Foco en «No, volver»: si alguien toca por accidente, no se revela nada.
+    no.focus();
+  });
+}
+
+/**
+ * Muestra a quién le toca regalar.
+ * @param {HTMLElement} container
+ * @param {{ receiver: { name: string, photoBase64: string | null, wishes: string[] }, onBack: () => void }} props
+ */
+export function renderResult(container, { receiver, onBack }) {
+  setChildren(container, 
+    el('h1', { class: 'result-title', text: '¡Te tocó regalarle a…!' }),
+    tarjetaParticipante(receiver, { headingLevel: 2, size: 'lg', highlight: true }),
+    el('p', { class: 'hint hint--center', text: 'Guarda el secreto 🤫. Puedes volver a verlo cuando quieras.' }),
+    el('div', { class: 'primary-action' }, [
+      el('button', { type: 'button', class: 'button button--primary button--big', text: 'Volver a mi lista', 'on:click': onBack }),
+    ]),
+  );
+}

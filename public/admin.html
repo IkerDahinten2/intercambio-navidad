@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#a5111d">
+  <meta name="robots" content="noindex">
+  <title>Administración · Intercambio navideño</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎁</text></svg>">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="snowfall" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <p class="brand"><span aria-hidden="true">🎄</span> Intercambio navideño · Administración</p>
+  </header>
+
+  <main class="page">
+    <section data-screen="loading" class="screen" aria-busy="true">
+      <div class="loading">
+        <span class="loading__ornament" aria-hidden="true"></span>
+        <p role="status">Cargando…</p>
+      </div>
+    </section>
+
+    <section data-screen="login" class="screen" hidden>
+      <h1>Entrar al panel</h1>
+      <form id="login-form" class="card login-card">
+        <label class="field-label" for="admin-key">Clave de administración</label>
+        <input id="admin-key" type="password" autocomplete="current-password" required>
+        <p id="login-error" class="save-status" data-kind="error" role="alert"></p>
+        <button type="submit" class="button button--primary button--big">Entrar</button>
+      </form>
+      <p class="hint hint--center"><a href="/">Volver al intercambio</a></p>
+    </section>
+
+    <section data-screen="error" class="screen" hidden>
+      <h1>¡Ups!</h1>
+      <p id="error-message" class="notice notice--error" role="alert"></p>
+      <div class="primary-action">
+        <button id="retry-button" type="button" class="button button--primary button--big">Intentar de nuevo</button>
+      </div>
+    </section>
+
+    <section data-screen="panel" class="screen" hidden>
+      <div id="panel-content"></div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <noscript>
+    <p class="notice notice--error">Para usar el panel necesitas activar JavaScript en tu navegador.</p>
+  </noscript>
+
+  <script type="module" src="js/pages/admin.js"></script>
+</body>
+</html>
