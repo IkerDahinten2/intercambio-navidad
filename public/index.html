@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#a5111d">
+  <title>Intercambio navideño</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎁</text></svg>">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="snowfall" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <p class="brand"><span aria-hidden="true">🎄</span> Intercambio navideño</p>
+  </header>
+
+  <main class="page">
+    <section data-screen="loading" class="screen" aria-busy="true">
+      <div class="loading">
+        <span class="loading__ornament" aria-hidden="true"></span>
+        <p id="loading-text" role="status">Cargando…</p>
+      </div>
+    </section>
+
+    <section data-screen="error" class="screen" hidden>
+      <h1>¡Ups!</h1>
+      <p id="error-message" class="notice notice--error" role="alert"></p>
+      <div class="primary-action">
+        <button id="retry-button" type="button" class="button button--primary button--big">Intentar de nuevo</button>
+      </div>
+    </section>
+
+    <section data-screen="home" class="screen" hidden>
+      <h1>¿Quién eres?</h1>
+      <p class="lead">Toca tu nombre.</p>
+      <div id="home-content"></div>
+    </section>
+
+    <section data-screen="profile" class="screen" hidden>
+      <div id="profile-content"></div>
+    </section>
+
+    <section data-screen="reveal" class="screen" hidden>
+      <div id="reveal-content"></div>
+    </section>
+  </main>
+
+  <dialog id="confirm-dialog" class="dialog" aria-labelledby="confirm-title" aria-describedby="confirm-text">
+    <h2 id="confirm-title">¿Eres tú, <span data-name></span>?</h2>
+    <p id="confirm-text">
+      Lo que vas a ver es un secreto solo para <strong data-name-again></strong>.
+      Si no eres tú, vuelve con cariño: no queremos arruinar la sorpresa ni el espíritu navideño. 🎄
+    </p>
+    <div class="dialog__actions">
+      <button type="button" class="button button--primary button--big" data-answer="yes">Sí, de verdad soy yo</button>
+      <button type="button" class="button button--secondary button--big" data-answer="no">No, volver</button>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <noscript>
+    <p class="notice notice--error">Para usar el intercambio necesitas activar JavaScript en tu navegador.</p>
+  </noscript>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
