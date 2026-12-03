@@ -768,6 +768,11 @@ a {
   margin-top: 1.5rem;
 }
 
+/* En las cuadrículas el espacio lo pone `gap`; sin esto la primera tarjeta quedaba más alta. */
+.page .card-grid > .card + .card {
+  margin-top: 0;
+}
+
 .status-pill {
   display: inline-block;
   padding: 0.35rem 1rem;
