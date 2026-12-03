@@ -42,6 +42,12 @@ if (!process.env.MONGODB_URI) {
   console.log('Sin MONGODB_URI: los datos se guardan en memoria y se pierden al cerrar.');
 }
 
+// Mismas cabeceras globales que vercel.json («/(.*)»), para probar la CSP en local.
+const vercelConfig = JSON.parse(await readFile(join(ROOT, 'vercel.json'), 'utf8').catch(() => '{}'));
+const globalHeaders = (vercelConfig.headers ?? [])
+  .filter((rule) => rule.source === '/(.*)')
+  .flatMap((rule) => rule.headers);
+
 /** Busca el handler de api/ para una ruta, incluido el segmento dinámico [id]. */
 async function findHandler(pathname) {
   const parts = pathname.replace(/^\/api\/?/, '').split('/').filter(Boolean);
@@ -134,6 +140,7 @@ async function handleStatic(res, url) {
 
 createServer(async (req, res) => {
   const url = new URL(req.url ?? '/', `http://localhost:${PORT}`);
+  for (const { key, value } of globalHeaders) res.setHeader(key, value);
   try {
     if (url.pathname.startsWith('/api/')) await handleApi(req, res, url);
     else await handleStatic(res, url);
