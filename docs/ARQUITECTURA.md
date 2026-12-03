@@ -104,6 +104,12 @@ docs/
 - **Conexión en caché.** `mongoClient.js` guarda la promesa del cliente a nivel de módulo para reutilizarla entre invocaciones de la misma instancia.
 - **Límite de funciones.** Son 9 funciones, dentro del límite de 12 del plan Hobby de Vercel.
 
+## Composición y servidor local
+
+- `api/_lib/services.js` es el único punto de `api/` que conoce los repositorios y la conexión: arma los servicios con los repositorios de MongoDB y los guarda en caché.
+- `useRepositories()` permite cambiar los repositorios por los de memoria. Solo lo usan las pruebas de `tests/api/` y `scripts/dev-server.js`.
+- `npm run dev` levanta `scripts/dev-server.js`: sirve `public/` y ejecuta los handlers de `api/` con la misma forma de `req`/`res` que Vercel. Sin `MONGODB_URI` guarda en memoria; sin `ADMIN_KEY` genera una clave temporal y la muestra en la consola. Ese servidor no forma parte del despliegue.
+
 ## Pruebas
 
 `npm test` ejecuta `node --test` sobre `tests/`. Dominio y servicios se prueban sin red ni base de datos.
