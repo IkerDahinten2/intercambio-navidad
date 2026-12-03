@@ -1,4 +1,4 @@
-import { el } from '../lib/dom.js';
+import { el, setChildren } from '../lib/dom.js';
 import { avatar, tarjetaParticipante } from '../components/tarjeta-participante.js';
 
 export const DEFAULT_WISH = 'Te agradeceré lo que sea que salga de tu corazón';
@@ -128,7 +128,7 @@ export function renderProfile(container, props) {
 
   const others = participants.filter((p) => p.id !== me.id);
 
-  container.replaceChildren(
+  setChildren(container, 
     el('div', { class: 'profile-top' }, [
       el('h1', { text: `¡Hola, ${me.name}!` }),
       el('button', { type: 'button', class: 'link-button', text: 'No soy yo', 'on:click': onNotMe }),
