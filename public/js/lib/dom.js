@@ -23,6 +23,11 @@ export function el(tag, attrs = {}, children = []) {
   return node;
 }
 
+/** Reemplaza los hijos ignorando null/false (replaceChildren los convertiría en el texto «null»). */
+export function setChildren(node, ...children) {
+  node.replaceChildren(...children.filter((child) => child !== null && child !== undefined && child !== false));
+}
+
 /** Muestra una sola pantalla (section[data-screen]) y lleva el foco a su título. */
 export function showScreen(name) {
   for (const screen of document.querySelectorAll('[data-screen]')) {

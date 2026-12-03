@@ -1,4 +1,4 @@
-import { el } from '../lib/dom.js';
+import { el, setChildren } from '../lib/dom.js';
 import { tarjetaParticipante } from '../components/tarjeta-participante.js';
 
 /**
@@ -46,7 +46,7 @@ export function askIdentity(name) {
  * @param {{ receiver: { name: string, photoBase64: string | null, wishes: string[] }, onBack: () => void }} props
  */
 export function renderResult(container, { receiver, onBack }) {
-  container.replaceChildren(
+  setChildren(container, 
     el('h1', { class: 'result-title', text: '¡Te tocó regalarle a…!' }),
     tarjetaParticipante(receiver, { headingLevel: 2, size: 'lg', highlight: true }),
     el('p', { class: 'hint hint--center', text: 'Guarda el secreto 🤫. Puedes volver a verlo cuando quieras.' }),
