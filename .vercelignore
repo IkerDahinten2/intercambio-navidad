@@ -1,0 +1,6 @@
+# Solo se publican public/, api/, src/ y package.json. Lo demás es para desarrollo.
+tests/
+scripts/
+docs/
+.env*
+!.env.example
