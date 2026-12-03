@@ -1,5 +1,5 @@
 import { el, setChildren } from '../lib/dom.js';
-import { tarjetaParticipante } from '../components/tarjeta-participante.js';
+import { avatar, listaDeseos } from '../components/tarjeta-participante.js';
 
 /**
  * Pregunta «¿Eres tú, [nombre]?» cada vez, antes de mostrar el resultado.
@@ -46,9 +46,22 @@ export function askIdentity(name) {
  * @param {{ receiver: { name: string, photoBase64: string | null, wishes: string[] }, onBack: () => void }} props
  */
 export function renderResult(container, { receiver, onBack }) {
-  setChildren(container, 
+  setChildren(container,
     el('h1', { class: 'result-title', text: '¡Te tocó regalarle a…!' }),
-    tarjetaParticipante(receiver, { headingLevel: 2, size: 'lg', highlight: true }),
+    // Foto grande y nombre en una placa, para que se vea bien de lejos.
+    el('section', { class: 'spotlight', 'aria-labelledby': 'result-name' }, [
+      el('div', { class: 'spotlight__rays', 'aria-hidden': 'true' }),
+      el('div', { class: 'spotlight__photo' }, [avatar(receiver, 'xl')]),
+      el('h2', {
+        id: 'result-name',
+        class: `spotlight__name${receiver.name.length > 14 ? ' spotlight__name--long' : ''}`,
+        text: receiver.name,
+      }),
+    ]),
+    el('article', { class: 'card person-card person-card--highlight' }, [
+      el('p', { class: 'person-card__label', text: `A ${receiver.name} le gustaría:` }),
+      listaDeseos(receiver.wishes, { label: `Deseos de ${receiver.name}` }),
+    ]),
     el('p', { class: 'hint hint--center', text: 'Guarda el secreto 🤫. Puedes volver a verlo cuando quieras.' }),
     el('div', { class: 'primary-action' }, [
       el('button', { type: 'button', class: 'button button--primary button--big', text: 'Volver a mi lista', 'on:click': onBack }),

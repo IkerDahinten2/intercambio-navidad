@@ -15,7 +15,7 @@ function initials(name) {
 /**
  * Foto redonda o círculo con iniciales.
  * @param {{ name: string, photoBase64: string | null }} person
- * @param {'sm' | 'md' | 'lg'} [size]
+ * @param {'sm' | 'md' | 'lg' | 'xl'} [size]
  */
 export function avatar(person, size = 'md') {
   if (typeof person.photoBase64 === 'string' && person.photoBase64.startsWith(PHOTO_PREFIX)) {
