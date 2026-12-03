@@ -92,6 +92,8 @@ docs/
 1. **`api/_lib/http.js`**: lectura del body JSON, respuesta JSON y traducción de errores tipados a códigos HTTP (`ValidationError` → 400, `NotFoundError` → 404, `ConflictError` → 409, falta de clave → 401, otro → 500 con mensaje genérico). Vercel no publica como función los archivos que empiezan con `_`, así que vive junto a los handlers sin crear un endpoint. Evita repetir lo mismo en los 9 handlers y no mezcla HTTP con la infraestructura.
 2. **`tests/fakes/`**: repositorios en memoria con la misma interfaz que los de MongoDB, reutilizados por todas las pruebas de servicios.
 3. **`tests/infrastructure/`**: prueba del guard de administrador (rechaza sin clave o con clave incorrecta).
+4. **`public/js/app.js`**: punto de entrada de `index.html`; decide qué pantalla mostrar y conecta las páginas con `client.js`. Las páginas solo dibujan y avisan eventos.
+5. **`public/js/lib/dom.js`**: crea elementos sin `innerHTML` (todo texto del servidor va con `textContent`) y cambia de pantalla moviendo el foco al título.
 
 ## Decisiones
 
