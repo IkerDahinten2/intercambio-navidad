@@ -1,4 +1,5 @@
 import { UnauthorizedError } from '../domain/errors.js';
+import { normalizeWishes } from '../domain/wishes.js';
 
 /**
  * Las acciones de administración reciben quién las pide: { isAdmin: boolean }.
@@ -12,12 +13,12 @@ export function requireAdmin(actor) {
   }
 }
 
-/** Forma pública de un participante: sin datos internos. */
+/** Forma pública de un participante: sin datos internos. Los deseos llevan solo miniaturas. */
 export function toPublicParticipant(participant) {
   return {
     id: participant.id,
     name: participant.name,
     photoBase64: participant.photoBase64 ?? null,
-    wishes: participant.wishes ?? [],
+    wishes: normalizeWishes(participant.wishes),
   };
 }

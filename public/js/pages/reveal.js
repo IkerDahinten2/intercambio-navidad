@@ -43,7 +43,7 @@ export function askIdentity(name) {
 /**
  * Muestra a quién le toca regalar.
  * @param {HTMLElement} container
- * @param {{ receiver: { name: string, photoBase64: string | null, wishes: string[] }, onBack: () => void }} props
+ * @param {{ receiver: { name: string, photoBase64: string | null, wishes: import("../api/client.js").Wish[] }, onBack: () => void }} props
  */
 export function renderResult(container, { receiver, onBack }) {
   setChildren(container,

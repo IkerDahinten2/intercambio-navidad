@@ -1,7 +1,7 @@
 import { readBody, route } from './_lib/http.js';
 import { getServices } from './_lib/services.js';
 
-// PUT /api/wishes  { participantId, wishes: string[] } → { participant }
+// PUT /api/wishes  { participantId, wishes: (string | { id, text })[] } → { participant }
 export default route({
   async PUT(req) {
     const { participantId, wishes } = readBody(req);
