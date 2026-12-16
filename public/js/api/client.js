@@ -16,7 +16,7 @@ export class ApiError extends Error {
   }
 }
 
-async function request(path, { method = 'GET', body, admin = false } = {}) {
+async function request(path, { method = 'GET', body, admin = false, cache = 'no-store' } = {}) {
   const headers = { Accept: 'application/json' };
   if (body !== undefined) headers['Content-Type'] = 'application/json';
   if (admin) headers['x-admin-key'] = getAdminKey() ?? '';
@@ -30,7 +30,7 @@ async function request(path, { method = 'GET', body, admin = false } = {}) {
       headers,
       body: body === undefined ? undefined : JSON.stringify(body),
       signal: controller.signal,
-      cache: 'no-store',
+      cache,
     });
   } catch {
     throw new ApiError(NETWORK_ERROR);
@@ -62,9 +62,29 @@ export const getParticipants = () => request('/api/participants');
 export const getMe = (participantId) =>
   request(`/api/me?participantId=${encodeURIComponent(participantId)}`);
 
-/** @returns {Promise<{ participant: Participant }>} */
+/**
+ * Reemplaza la lista de deseos. Los deseos que ya existían van como { id, text } para conservar sus fotos.
+ * @param {string} participantId
+ * @param {({ id: string, text: string } | string)[]} wishes
+ * @returns {Promise<{ participant: Participant }>}
+ */
 export const saveWishes = (participantId, wishes) =>
   request('/api/wishes', { method: 'PUT', body: { participantId, wishes } });
+
+/** @returns {Promise<{ participant: Participant }>} */
+export const addWishImage = (participantId, wishId, { image, thumb }) =>
+  request('/api/wish-images', { method: 'POST', body: { participantId, wishId, image, thumb } });
+
+/** @returns {Promise<{ participant: Participant }>} */
+export const deleteWishImage = (participantId, imageId) =>
+  request(
+    `/api/wish-images?participantId=${encodeURIComponent(participantId)}&imageId=${encodeURIComponent(imageId)}`,
+    { method: 'DELETE' },
+  );
+
+/** Imagen en tamaño grande. El navegador la puede guardar: una imagen nunca cambia. */
+export const getWishImage = (id) =>
+  request(`/api/wish-images?id=${encodeURIComponent(id)}`, { cache: 'default' });
 
 /** @returns {Promise<{ receiver: Participant, firstTime: boolean }>} */
 export const reveal = (participantId) =>
@@ -99,5 +119,7 @@ export const resetDraw = (confirmation) =>
   request('/api/admin/reset', { method: 'POST', body: { confirmation }, admin: true });
 
 /**
- * @typedef {{ id: string, name: string, photoBase64: string | null, wishes: string[] }} Participant
+ * @typedef {{ id: string, thumb: string }} WishImage
+ * @typedef {{ id: string, text: string, images: WishImage[] }} Wish
+ * @typedef {{ id: string, name: string, photoBase64: string | null, wishes: Wish[] }} Participant
  */
