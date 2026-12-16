@@ -5,6 +5,7 @@ import { createMemoryRepositories } from '../fakes/memoryRepositories.js';
 import participantsHandler from '../../api/participants.js';
 import meHandler from '../../api/me.js';
 import wishesHandler from '../../api/wishes.js';
+import wishImagesHandler from '../../api/wish-images.js';
 import revealHandler from '../../api/reveal.js';
 import adminParticipantsHandler from '../../api/admin/participants.js';
 import adminParticipantHandler from '../../api/admin/participants/[id].js';
@@ -75,21 +76,49 @@ describe('API pública', () => {
     assert.equal(r.status, 400);
   });
 
-  it('PUT /api/wishes: tras el sorteo agrega (200) pero no quita (409 en español)', async () => {
+  it('PUT /api/wishes: antes y después del sorteo se agrega, edita y quita', async () => {
     const [id] = await addPeople(3);
     let r = await call(wishesHandler, { method: 'PUT', body: { participantId: id, wishes: ['Un libro'] } });
     assert.equal(r.status, 200);
-    assert.deepEqual(r.body.participant.wishes, ['Un libro']);
+    const [libro] = r.body.participant.wishes;
+    assert.equal(libro.text, 'Un libro');
 
     await call(openHandler, { method: 'POST', admin: true });
-    r = await call(wishesHandler, { method: 'PUT', body: { participantId: id, wishes: ['Un libro', 'Otra'] } });
+    r = await call(wishesHandler, { method: 'PUT', body: { participantId: id, wishes: [{ id: libro.id, text: 'Un libro de cocina' }, 'Otra'] } });
     assert.equal(r.status, 200);
-    assert.deepEqual(r.body.participant.wishes, ['Un libro', 'Otra']);
+    assert.deepEqual(r.body.participant.wishes.map((w) => w.text), ['Un libro de cocina', 'Otra']);
 
     r = await call(wishesHandler, { method: 'PUT', body: { participantId: id, wishes: ['Otra'] } });
-    assert.equal(r.status, 409);
-    assert.match(r.body.error.message, /solo puedes agregar|puedes agregar deseos/);
-    assert.equal(r.body.error.field, 'wishes');
+    assert.equal(r.status, 200);
+    assert.deepEqual(r.body.participant.wishes.map((w) => w.text), ['Otra']);
+  });
+
+  it('/api/wish-images: sube, muestra ampliada y quita una imagen', async () => {
+    const [id] = await addPeople(3);
+    const { body } = await call(wishesHandler, { method: 'PUT', body: { participantId: id, wishes: ['Tenis'] } });
+    const wishId = body.participant.wishes[0].id;
+    const image = 'data:image/jpeg;base64,' + 'A'.repeat(300);
+    const thumb = 'data:image/jpeg;base64,' + 'B'.repeat(30);
+
+    let r = await call(wishImagesHandler, { method: 'POST', body: { participantId: id, wishId, image, thumb } });
+    assert.equal(r.status, 201);
+    const [saved] = r.body.participant.wishes[0].images;
+    assert.equal(saved.thumb, thumb);
+
+    r = await call(wishImagesHandler, { query: { id: saved.id } });
+    assert.equal(r.status, 200);
+    assert.equal(r.body.image.data, image);
+    assert.equal(r.headers['cache-control'], 'private, max-age=86400');
+
+    r = await call(wishImagesHandler, { method: 'DELETE', query: { participantId: id, imageId: saved.id } });
+    assert.deepEqual([r.status, r.body.participant.wishes[0].images], [200, []]);
+
+    r = await call(wishImagesHandler, { query: { id: saved.id } });
+    assert.equal(r.status, 404);
+    r = await call(wishImagesHandler, { method: 'POST', body: { participantId: id, wishId, image: 'no', thumb } });
+    assert.equal(r.status, 400);
+    r = await call(wishImagesHandler, { method: 'PUT' });
+    assert.equal(r.status, 405);
   });
 
   it('POST /api/reveal antes del sorteo responde 409 con mensaje claro', async () => {

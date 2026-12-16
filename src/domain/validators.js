@@ -4,6 +4,11 @@ export const NAME_MAX_LENGTH = 40;
 export const WISHES_MAX_COUNT = 20;
 export const WISH_MAX_LENGTH = 200;
 export const PARTICIPANT_ID_MAX_LENGTH = 64;
+const ID_MAX_LENGTH = 64;
+export const IMAGES_PER_WISH_MAX = 3;
+// Imagen de un deseo: lado mayor de unos 1000px (≈ 200 KB). Miniatura de 112px (≈ 6 KB).
+export const WISH_IMAGE_MAX_LENGTH = 320_000;
+export const WISH_THUMB_MAX_LENGTH = 30_000;
 // Una foto JPEG de unos 200px ocupa decenas de KB; dejamos margen sin permitir archivos grandes.
 export const PHOTO_MAX_LENGTH = 150_000;
 export const PHOTO_PREFIX = 'data:image/jpeg;base64,';
@@ -33,9 +38,10 @@ export function validateName(name) {
 }
 
 /**
- * Limpia la lista de deseos. Si queda vacía, guarda el deseo por defecto.
+ * Limpia la lista de deseos. Cada deseo llega como texto (deseo nuevo) o como { id, text }
+ * (deseo que ya existía y conserva sus imágenes). Los textos vacíos se descartan.
  * @param {unknown} wishes
- * @returns {string[]}
+ * @returns {{ id: string | null, text: string }[]}
  */
 export function validateWishes(wishes) {
   if (!Array.isArray(wishes)) {
@@ -43,10 +49,16 @@ export function validateWishes(wishes) {
   }
   const clean = [];
   for (const wish of wishes) {
-    if (typeof wish !== 'string') {
+    const isObject = wish !== null && typeof wish === 'object' && !Array.isArray(wish);
+    const raw = isObject ? wish.text : wish;
+    if (typeof raw !== 'string') {
       throw new ValidationError('Cada deseo debe ser un texto.', { field: 'wishes' });
     }
-    const text = wish.trim();
+    const id = isObject && wish.id !== undefined && wish.id !== null ? wish.id : null;
+    if (id !== null && (typeof id !== 'string' || id.length === 0 || id.length > ID_MAX_LENGTH)) {
+      throw new ValidationError('La lista de deseos no es válida.', { field: 'wishes' });
+    }
+    const text = raw.trim();
     if (text.length === 0) continue;
     if (text.length > WISH_MAX_LENGTH) {
       throw new ValidationError(
@@ -54,7 +66,7 @@ export function validateWishes(wishes) {
         { field: 'wishes' },
       );
     }
-    clean.push(text);
+    clean.push({ id, text });
   }
   if (clean.length > WISHES_MAX_COUNT) {
     throw new ValidationError(
@@ -62,7 +74,45 @@ export function validateWishes(wishes) {
       { field: 'wishes' },
     );
   }
-  return clean.length > 0 ? clean : [DEFAULT_WISH];
+  return clean;
+}
+
+/**
+ * Imagen de un deseo: la grande y su miniatura, las dos JPEG en base64.
+ * @param {unknown} image
+ * @param {unknown} thumb
+ * @returns {{ image: string, thumb: string }}
+ */
+export function validateWishImage(image, thumb) {
+  const check = (value, max, field) => {
+    if (typeof value !== 'string' || !value.startsWith(PHOTO_PREFIX)) {
+      throw new ValidationError('La imagen debe ser una foto JPEG.', { field });
+    }
+    if (value.length > max) {
+      throw new ValidationError('La imagen es demasiado grande. Prueba con otra.', { field });
+    }
+    if (!BASE64_BODY.test(value.slice(PHOTO_PREFIX.length))) {
+      throw new ValidationError('La imagen está dañada. Prueba con otra.', { field });
+    }
+    return value;
+  };
+  return {
+    image: check(image, WISH_IMAGE_MAX_LENGTH, 'image'),
+    thumb: check(thumb, WISH_THUMB_MAX_LENGTH, 'thumb'),
+  };
+}
+
+/**
+ * Id de un deseo o de una imagen.
+ * @param {unknown} id
+ * @param {string} message
+ * @returns {string}
+ */
+export function validateItemId(id, message) {
+  if (typeof id !== 'string' || id.trim().length === 0 || id.length > ID_MAX_LENGTH) {
+    throw new ValidationError(message);
+  }
+  return id.trim();
 }
 
 /**
