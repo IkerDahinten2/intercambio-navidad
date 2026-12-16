@@ -5,6 +5,7 @@ import { getDb } from '../../src/infrastructure/mongoClient.js';
 import { createParticipantRepository } from '../../src/repositories/participantRepository.js';
 import { createEventRepository } from '../../src/repositories/eventRepository.js';
 import { createAssignmentRepository } from '../../src/repositories/assignmentRepository.js';
+import { createWishImageRepository } from '../../src/repositories/wishImageRepository.js';
 import { createParticipantService } from '../../src/services/participantService.js';
 import { createWishService } from '../../src/services/wishService.js';
 import { createRevealService } from '../../src/services/revealService.js';
@@ -33,6 +34,7 @@ export async function getServices() {
       participants: createParticipantRepository(db),
       events: createEventRepository(db),
       assignments: createAssignmentRepository(db),
+      wishImages: createWishImageRepository(db),
     });
   }
   return cachedServices;

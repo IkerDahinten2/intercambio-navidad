@@ -4,6 +4,7 @@ import * as api from './api/client.js';
 import { prefersReducedMotion, showScreen, toast } from './lib/dom.js';
 import { renderHome } from './pages/home.js';
 import { renderProfile } from './pages/profile.js';
+import { prepareWishImage } from './lib/foto.js';
 import { askIdentity, renderResult } from './pages/reveal.js';
 import { playBolaCristal } from './components/bola-cristal.js';
 
@@ -93,6 +94,11 @@ async function openProfile(id, { quiet = false } = {}) {
     drawn: me.drawn,
     revealed: me.revealed,
     onSaveWishes: async (wishes) => (await api.saveWishes(id, wishes)).participant.wishes,
+    onAddImage: async (wishId, file) => {
+      const prepared = await prepareWishImage(file);
+      return (await api.addWishImage(id, wishId, prepared)).participant.wishes;
+    },
+    onRemoveImage: async (imageId) => (await api.deleteWishImage(id, imageId)).participant.wishes,
     onPrimary: () => revealFlow(me.participant),
     onNotMe: () => {
       setSession(null);

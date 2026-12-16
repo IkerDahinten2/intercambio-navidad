@@ -69,13 +69,13 @@ Si tu plan de Vercel ofrece IP fijas (Secure Compute), puedes autorizar solo esa
 1. Abre `https://<tu-sitio>/admin` y escribe la `ADMIN_KEY`.
 2. En **Agregar persona** escribe el nombre (máximo 40 letras) y, si quieres, elige una foto. La foto se recorta y achica en el navegador (200×200 px) antes de enviarse.
 3. Repite con cada persona. Puedes **Editar** o **Eliminar** mientras el sorteo no se haya abierto.
-4. Comparte la dirección principal (`https://<tu-sitio>/`) con la familia. Cada quien toca su nombre y escribe sus deseos. Si no escribe nada, se guarda «Te agradeceré lo que sea que salga de tu corazón».
+4. Comparte la dirección principal (`https://<tu-sitio>/`) con la familia. Cada quien toca su nombre y escribe sus deseos. Si no escribe nada, se guarda «Te agradeceré lo que sea que salga de tu corazón». A cada deseo se le pueden agregar hasta 3 fotos con **📷 Agregar foto**; en la lista se ven como miniaturas y al tocarlas se abren en grande.
 
 ### 5. Abrir el sorteo
 
 1. Cuando todos hayan escrito sus deseos, entra al panel y pulsa **Abrir sorteo** (se necesitan al menos 3 personas). Confirma.
 2. Se arma un solo círculo: cada persona regala a una y recibe de otra, nadie se toca a sí misma y no hay parejas que se regalen mutuamente.
-3. Desde ese momento ya no se pueden cambiar participantes. Cada persona puede **seguir agregando deseos** (quien le regala los verá al revelar), pero no quitar los que ya tenía, porque alguien puede estar buscándolos. En el panel verás quién regala a quién y quién ya vio su resultado.
+3. Desde ese momento ya no se pueden cambiar participantes. Cada persona puede **seguir agregando, editando y quitando deseos y sus fotos**: quien le regala ve siempre la lista más reciente. En el panel verás quién regala a quién y quién ya vio su resultado, y en **Ver deseos** puedes quitar cualquier deseo o foto que no deba estar.
 4. Cada persona entra, pulsa **Sortear**, confirma que es ella y ve su resultado en la bola de cristal. Puede volver a verlo cuando quiera con **Ver quién me tocó**.
 
 ### 6. Reiniciar si hubo un error
@@ -88,7 +88,10 @@ Si te equivocaste (faltaba alguien, un nombre repetido…), en el panel pulsa **
 |---|---|---|
 | GET | `/api/participants` | Personas, fotos, deseos y estado. Nunca incluye asignaciones |
 | GET | `/api/me?participantId=…` | Si el sorteo está hecho y si la persona ya vio su resultado |
-| PUT | `/api/wishes` | `{ participantId, wishes }`. Abierto: agregar y quitar. Sorteado: solo agregar |
+| PUT | `/api/wishes` | `{ participantId, wishes: [{ id?, text }] }`. Agregar, editar y quitar en cualquier momento; los deseos con `id` conservan sus fotos |
+| GET | `/api/wish-images?id=…` | Foto de un deseo en tamaño grande |
+| POST | `/api/wish-images` | `{ participantId, wishId, image, thumb }`. Hasta 3 fotos JPEG por deseo |
+| DELETE | `/api/wish-images?participantId=…&imageId=…` | Quitar una foto |
 | POST | `/api/reveal` | `{ participantId }`. Devuelve solo a quién le regala quien pregunta |
 | POST | `/api/admin/participants` | `{ name, photoBase64? }` |
 | PUT / DELETE | `/api/admin/participants/:id` | Editar o eliminar |

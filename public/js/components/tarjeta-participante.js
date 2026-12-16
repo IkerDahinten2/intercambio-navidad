@@ -1,4 +1,5 @@
 import { el } from '../lib/dom.js';
+import { wishThumbs } from './visor-imagen.js';
 
 const PHOTO_PREFIX = 'data:image/jpeg;base64,';
 
@@ -32,18 +33,21 @@ export function avatar(person, size = 'md') {
   return el('span', { class: `avatar avatar--${size} avatar--initials`, 'aria-hidden': 'true', text: initials(person.name) });
 }
 
-/** Lista de deseos con viñetas de regalo. */
+/**
+ * Lista de deseos con viñetas de regalo y, si tienen fotos, sus miniaturas.
+ * @param {{ id: string, text: string, images: { id: string, thumb: string }[] }[]} wishes
+ */
 export function listaDeseos(wishes, { label } = {}) {
   return el(
     'ul',
     { class: 'wishes', 'aria-label': label },
-    wishes.map((wish) => el('li', { text: wish })),
+    wishes.map((wish) => el('li', {}, [el('span', { class: 'wish-text', text: wish.text }), wishThumbs(wish)])),
   );
 }
 
 /**
  * Tarjeta con foto, nombre y deseos.
- * @param {{ name: string, photoBase64: string | null, wishes: string[] }} person
+ * @param {{ name: string, photoBase64: string | null, wishes: { id: string, text: string, images: object[] }[] }} person
  * @param {{ headingLevel?: 2 | 3, size?: 'sm' | 'md' | 'lg', highlight?: boolean }} [options]
  */
 export function tarjetaParticipante(person, { headingLevel = 3, size = 'md', highlight = false } = {}) {

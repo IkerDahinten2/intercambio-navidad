@@ -46,7 +46,7 @@ export function createMemoryParticipantRepository() {
     },
     async saveWishes(id, wishes) {
       if (!docs.has(id)) return null;
-      docs.get(id).wishes = [...wishes];
+      docs.get(id).wishes = clone(wishes);
       return clone(docs.get(id));
     },
     async deleteParticipant(id) {
@@ -102,10 +102,35 @@ export function createMemoryAssignmentRepository() {
   };
 }
 
+export function createMemoryWishImageRepository() {
+  const docs = new Map();
+  return {
+    async insertWishImage(image) {
+      const id = newId();
+      docs.set(id, { id, ...clone(image) });
+      return id;
+    },
+    async findWishImage(id) {
+      return docs.has(id) ? clone(docs.get(id)) : null;
+    },
+    async deleteWishImages(ids) {
+      for (const id of ids) docs.delete(id);
+    },
+    async deleteWishImagesOfParticipant(participantId) {
+      for (const [id, doc] of docs) if (doc.participantId === participantId) docs.delete(id);
+    },
+    /** Solo para pruebas. */
+    count() {
+      return docs.size;
+    },
+  };
+}
+
 export function createMemoryRepositories() {
   return {
     participants: createMemoryParticipantRepository(),
     events: createMemoryEventRepository(),
     assignments: createMemoryAssignmentRepository(),
+    wishImages: createMemoryWishImageRepository(),
   };
 }

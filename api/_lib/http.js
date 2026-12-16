@@ -11,10 +11,10 @@ import { isValidAdminKey } from '../../src/infrastructure/adminGuard.js';
 
 const GENERIC_ERROR = 'Algo salió mal. Intenta de nuevo en un momento.';
 
-export function sendJson(res, status, data) {
+export function sendJson(res, status, data, cacheControl = 'no-store') {
   res.statusCode = status;
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
-  res.setHeader('Cache-Control', 'no-store');
+  res.setHeader('Cache-Control', cacheControl);
   res.end(JSON.stringify(data));
 }
 
@@ -71,8 +71,8 @@ export function requireAdminKey(req) {
 
 /**
  * Crea un handler de Vercel que acepta solo los métodos indicados.
- * Cada función recibe (req) y devuelve { status?, body }.
- * @param {Record<string, (req: any) => Promise<{ status?: number, body: unknown }>>} methods
+ * Cada función recibe (req) y devuelve { status?, body, cacheControl? }.
+ * @param {Record<string, (req: any) => Promise<{ status?: number, body: unknown, cacheControl?: string }>>} methods
  */
 export function route(methods) {
   return async function handler(req, res) {
@@ -82,8 +82,8 @@ export function route(methods) {
       return sendJson(res, 405, { error: { message: 'Esta acción no está permitida aquí.' } });
     }
     try {
-      const { status = 200, body } = await fn(req);
-      return sendJson(res, status, body);
+      const { status = 200, body, cacheControl } = await fn(req);
+      return sendJson(res, status, body, cacheControl);
     } catch (error) {
       const { status, body } = toHttpError(error);
       if (status === 500) {

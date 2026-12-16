@@ -5,6 +5,49 @@ import { el, setChildren, showScreen, toast } from '../lib/dom.js';
 import { resizePhoto } from '../lib/foto.js';
 import { avatar } from '../components/tarjeta-participante.js';
 import { confirmDialog } from '../components/dialogo.js';
+import { wishThumbs } from '../components/visor-imagen.js';
+
+const DEFAULT_WISH = 'Te agradeceré lo que sea que salga de tu corazón';
+
+/** Deseos de una persona con botones para quitar deseos y fotos (en cualquier momento). */
+function adminWishes(person) {
+  const own = person.wishes.filter((wish) => wish.text !== DEFAULT_WISH);
+  if (own.length === 0) return el('p', { class: 'hint', text: 'Todavía no ha escrito deseos.' });
+
+  const removeImage = (imageId) => run(() => api.deleteWishImage(person.id, imageId), 'Foto quitada');
+
+  return el(
+    'ul',
+    { class: 'wishes wishes--editable admin-wishes', 'aria-label': `Deseos de ${person.name}` },
+    own.map((wish) =>
+      el('li', { class: 'wish-row' }, [
+        el('div', { class: 'wish-row__main' }, [
+          el('span', { class: 'wish-row__text', text: wish.text }),
+          wishThumbs(wish, { onRemove: removeImage }),
+        ]),
+        el('div', { class: 'wish-row__actions' }, [
+          el('button', {
+            type: 'button',
+            class: 'button button--small button--danger',
+            text: 'Quitar deseo',
+            'aria-label': `Quitar el deseo «${wish.text}» de ${person.name}`,
+            'on:click': async () => {
+              const yes = await confirmDialog({
+                title: '¿Quitar este deseo?',
+                text: `Se quitará «${wish.text}» de la lista de ${person.name}${wish.images.length ? ', junto con sus fotos' : ''}.`,
+                confirmLabel: 'Sí, quitar',
+                danger: true,
+              });
+              if (!yes) return;
+              const rest = own.filter((item) => item.id !== wish.id).map(({ id, text }) => ({ id, text }));
+              await run(() => api.saveWishes(person.id, rest), 'Deseo quitado');
+            },
+          }),
+        ]),
+      ]),
+    ),
+  );
+}
 
 const RESET_WORD = 'REINICIAR';
 
@@ -200,6 +243,10 @@ function renderPanel(participants, { status, assignments }) {
             avatar(person, 'sm'),
             el('span', { class: 'admin-row__name', text: person.name }),
           ]),
+          el('details', { class: 'admin-row__wishes' }, [
+            el('summary', { text: `Ver deseos (${person.wishes.filter((w) => w.text !== DEFAULT_WISH).length})` }),
+            adminWishes(person),
+          ]),
           open
             ? el('div', { class: 'admin-row__actions' }, [
                 el('button', {
@@ -238,7 +285,7 @@ function renderPanel(participants, { status, assignments }) {
         el('p', {
           text:
             participants.length >= 3
-              ? `Hay ${participants.length} personas. Al abrir el sorteo se arma un solo círculo: ya no se podrán cambiar participantes y los deseos solo se podrán ampliar.`
+              ? `Hay ${participants.length} personas. Al abrir el sorteo se arma un solo círculo: ya no se podrán cambiar participantes (los deseos y sus fotos sí).`
               : `Se necesitan al menos 3 personas. Ahora hay ${participants.length}.`,
         }),
         el('button', {

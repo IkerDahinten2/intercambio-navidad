@@ -1,5 +1,6 @@
 import { ConflictError, NotFoundError, ValidationError } from '../domain/errors.js';
-import { validateName, validatePhoto, validateParticipantId, DEFAULT_WISH } from '../domain/validators.js';
+import { validateName, validatePhoto, validateParticipantId } from '../domain/validators.js';
+import { defaultWishes } from '../domain/wishes.js';
 import { requireAdmin, toPublicParticipant } from './authorization.js';
 
 const DUPLICATE_NAME = 'Ya hay una persona con ese nombre. Agrega un apellido o un apodo.';
@@ -9,9 +10,10 @@ const LOCKED = 'El sorteo ya se hizo. Para cambiar participantes, primero reinic
  * @param {object} deps
  * @param {ReturnType<import('../repositories/participantRepository.js').createParticipantRepository>} deps.participants
  * @param {ReturnType<import('../repositories/eventRepository.js').createEventRepository>} deps.events
+ * @param {ReturnType<import('../repositories/wishImageRepository.js').createWishImageRepository>} [deps.wishImages]
  * @param {() => Date} [deps.now]
  */
-export function createParticipantService({ participants, events, now = () => new Date() }) {
+export function createParticipantService({ participants, events, wishImages, now = () => new Date() }) {
   async function assertOpen() {
     const event = await events.getEvent();
     if (event.status !== 'abierto') throw new ConflictError(LOCKED);
@@ -43,7 +45,7 @@ export function createParticipantService({ participants, events, now = () => new
       await assertOpen();
       await assertNameFree(name);
       const created = await participants
-        .insertParticipant({ name, photoBase64, wishes: [DEFAULT_WISH], createdAt: now() })
+        .insertParticipant({ name, photoBase64, wishes: defaultWishes(), createdAt: now() })
         .catch(rethrowDuplicate);
       return toPublicParticipant(created);
     },
@@ -73,6 +75,7 @@ export function createParticipantService({ participants, events, now = () => new
       await assertOpen();
       const deleted = await participants.deleteParticipant(participantId);
       if (!deleted) throw new NotFoundError('No encontramos a esa persona.');
+      await wishImages?.deleteWishImagesOfParticipant(participantId);
     },
   };
 }
