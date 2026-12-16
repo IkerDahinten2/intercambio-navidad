@@ -58,6 +58,7 @@ api/
   participants.js         GET   público
   me.js                   GET   público
   wishes.js               PUT   público
+  wish-images.js          GET, POST, DELETE   público
   reveal.js               POST  público
   admin/
     participants.js       POST
@@ -66,16 +67,16 @@ api/
     assignments.js        GET
     reset.js              POST
 src/
-  domain/          draw.js, validators.js, errors.js
+  domain/          draw.js, validators.js, errors.js, wishes.js
   services/        participantService.js, wishService.js, revealService.js, drawService.js, adminService.js
-  repositories/    participantRepository.js, eventRepository.js, assignmentRepository.js
+  repositories/    participantRepository.js, eventRepository.js, assignmentRepository.js, wishImageRepository.js
   infrastructure/  mongoClient.js, config.js, adminGuard.js
 public/
   index.html, admin.html
   css/styles.css
   js/api/client.js
   js/pages/        home.js, profile.js, reveal.js, admin.js
-  js/components/   bola-cristal.js, tarjeta-participante.js
+  js/components/   bola-cristal.js, tarjeta-participante.js, dialogo.js, visor-imagen.js
 tests/
   domain/
   services/
@@ -99,13 +100,16 @@ docs/
 
 - **Sorteo en un solo círculo.** Fisher-Yates con `crypto.randomInt` y `order[i] → order[(i + 1) % n]`. Con n ≥ 3 nadie se asigna a sí mismo y no hay parejas A↔B.
 - **Apertura atómica.** `findOneAndUpdate({ _id: "main", status: "abierto" }, { $set: { status: "sorteado" } })`. Si no hay documento que coincida, otro clic ya abrió el sorteo y se responde 409. Después se insertan las asignaciones; si la inserción falla, se borran las parciales y el estado vuelve a `abierto`, para no dejar un sorteo a medias.
-- **Deseos ampliables tras el sorteo.** Por decisión del proyecto (cambio respecto al documento original), con el estado `sorteado` cada persona puede seguir **agregando** deseos, pero no quitar ni cambiar los que ya tenía (el deseo por defecto sí se reemplaza). `wishService` lo comprueba comparando la lista nueva con la guardada. Quien revela ve siempre la lista actual.
+- **Deseos editables siempre.** Por decisión del proyecto (cambio respecto al documento original), cada persona puede agregar, editar y quitar deseos en cualquier momento, también con el estado `sorteado`. Quien revela ve siempre la lista actual. Editar deseos nunca toca el evento ni las asignaciones.
+- **Deseos con id y fotos.** Cada deseo se guarda como `{ id, text, images: [{ id, thumb }] }`. Los deseos guardados antes como texto se leen con un id fijo por posición (`legacy0`, `legacy1`…) y solo se reescriben cuando la persona vuelve a guardar su lista: no hay migración. Al reemplazar la lista, los deseos que llegan con su `id` conservan sus fotos y los que desaparecen se borran con ellas. El deseo por defecto no lleva fotos.
+- **Fotos de deseos en dos tamaños.** El navegador prepara una miniatura cuadrada de 112 px (≈ 6 KB, máx. 30 000 caracteres) y una versión grande de hasta 1000 px de lado (máx. 320 000 caracteres), ambas JPEG. La miniatura va dentro del participante; la grande vive en la colección `wishImages` y se pide solo al ampliarla (`GET /api/wish-images`, con caché del navegador porque una foto nunca cambia). Así la lista pública sigue siendo ligera y ningún documento se acerca al límite de 16 MB. Máximo 3 fotos por deseo.
+- **Moderación.** El panel usa los mismos endpoints públicos para quitar deseos y fotos de cualquier persona; no hacen falta rutas de administración nuevas.
 - **Participantes fijos tras el sorteo.** Agregar, editar o eliminar participantes solo se permite con el estado `abierto`; cambiarlos después rompería el círculo.
 - **Índices únicos**: `participants.name` y `assignments.giverId`. Los crea el repositorio la primera vez que se conecta.
 - **Privacidad de resultados.** Ningún endpoint público devuelve las asignaciones. `POST /api/reveal` responde solo con el receptor de quien lo pide.
 - **Clave de administrador** comparada con `crypto.timingSafeEqual`.
 - **Conexión en caché.** `mongoClient.js` guarda la promesa del cliente a nivel de módulo para reutilizarla entre invocaciones de la misma instancia.
-- **Límite de funciones.** Son 9 funciones, dentro del límite de 12 del plan Hobby de Vercel.
+- **Límite de funciones.** Son 10 funciones, dentro del límite de 12 del plan Hobby de Vercel.
 
 ## Composición y servidor local
 
